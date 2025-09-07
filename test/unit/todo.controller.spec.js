@@ -1,0 +1,40 @@
+const TodoController = require('../../controllers/todo.controller');
+const TodoModel = require('../../model/todo.model');
+const httpMocks = require('node-mocks-http');
+const newTodo = require('../mock-data/new-todo.json');
+const toDoResponse = require('../mock-data/new-todo-response.json');
+
+TodoModel.create = jest.fn();
+let req, res, next;
+
+beforeEach(() => {
+    req = httpMocks.createRequest();
+    res = httpMocks.createResponse();
+    next = null;
+});
+
+describe('TodoController.createTodo', () => {
+    beforeEach(() => {
+        req.body = newTodo;
+    })
+
+    it('It should have a CreateTodo function', () => {
+        expect(typeof TodoController.createTodo).toBe('function');
+    });
+    it('It should call TodoModel.create', () => {
+        TodoController.createTodo(req, res, next);
+        //expect(TodoModel.create).toHaveBeenCalled();
+        expect(TodoModel.create).toHaveBeenCalledWith(newTodo)
+    })
+    it('It should return 201 response Code', () => {
+        TodoController.createTodo(req, res, next);
+        //expect(TodoModel.create).toHaveBeenCalled();
+        expect(res.statusCode).toBe(201)
+        expect(res._isEndCalled()).toBeTruthy();
+    })
+    it('It should return a response body', () => {
+        TodoModel.create.mockReturnValue(toDoResponse);
+        TodoController.createTodo(req, res, next);
+        expect(res._getJSONData()).toStrictEqual(toDoResponse);
+    })
+});
