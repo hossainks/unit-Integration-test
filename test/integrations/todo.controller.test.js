@@ -4,16 +4,31 @@ const newTodo = require('../mock-data/new-todo.json');
 const healthEndpoint = '/health/';
 const toDoEndpoint = '/todos/';
 
+let firstTodo;
 describe(`All Integration test`, () => {
 
     it('GET' + toDoEndpoint, async () => {
         const response = await request(app).get(toDoEndpoint);
         expect(response.statusCode).toBe(200);
-        expect(Array.isArray(response.body) ).toBeTruthy();
+        expect(Array.isArray(response.body)).toBeTruthy();
         expect(response.body[0].title).toBeDefined();
         expect(response.body[0].title).toEqual("make First unit test");
+        firstTodo = response.body[0];
     });
 
+    it('GET by ID' + toDoEndpoint, async () => {
+        const response = await request(app).get(toDoEndpoint + firstTodo._id);
+        expect(response.statusCode).toBe(200);
+        expect(typeof response.body).toBe('object');
+        expect(response.body.title).toBe(firstTodo.title);
+        expect(response.body.done).toBe(firstTodo.done);
+    });
+
+    it('Should return 404 on invalid ID' + toDoEndpoint, async () => {
+        const response = await request(app).get(toDoEndpoint + "68bfee3969c06540caa1ebd3");
+        expect(response.statusCode).toBe(404);
+        expect(response.body.message).toBe("Todo not found");
+    });
     it('HealthZ', async () => {
         const response = await request(app).get(healthEndpoint);
         expect(response.statusCode).toBe(200);

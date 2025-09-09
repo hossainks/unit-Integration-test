@@ -18,3 +18,15 @@ exports.getTodo = async (req, res, next) => {
         next(error);
     }
 }
+exports.getTodoById = async (req, res, next) => {
+    try {
+        const todo = await TodoModel.findById(req.params.todoId);
+        if (todo) {
+            res.status(200).json(todo);
+        } else {
+            res.status(404).json({ message: 'Todo not found' });
+        }
+    } catch (error) {
+        next(error);
+    }
+}
