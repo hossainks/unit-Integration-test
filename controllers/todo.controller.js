@@ -10,3 +10,11 @@ exports.createTodo = async (req, res, next) => {
         next(error);
     }
 }
+exports.getTodo = async (req, res, next) => {
+    try {
+        const todo = await TodoModel.find({});
+        res.status(200).json(todo);
+    } catch (error) {
+        next(error);
+    }
+}

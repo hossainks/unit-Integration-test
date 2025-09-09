@@ -6,6 +6,14 @@ const toDoEndpoint = '/todos/';
 
 describe(`All Integration test`, () => {
 
+    it('GET' + toDoEndpoint, async () => {
+        const response = await request(app).get(toDoEndpoint);
+        expect(response.statusCode).toBe(200);
+        expect(Array.isArray(response.body) ).toBeTruthy();
+        expect(response.body[0].title).toBeDefined();
+        expect(response.body[0].title).toEqual("make First unit test");
+    });
+
     it('HealthZ', async () => {
         const response = await request(app).get(healthEndpoint);
         expect(response.statusCode).toBe(200);
