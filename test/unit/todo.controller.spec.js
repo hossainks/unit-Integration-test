@@ -10,7 +10,7 @@ let req, res, next;
 beforeEach(() => {
     req = httpMocks.createRequest();
     res = httpMocks.createResponse();
-    next = null;
+    next = jest.fn();
 });
 
 describe('TodoController.createTodo', () => {
@@ -36,5 +36,12 @@ describe('TodoController.createTodo', () => {
         TodoModel.create.mockReturnValue(toDoResponse);
         await TodoController.createTodo(req, res, next);
         expect(res._getJSONData()).toStrictEqual(toDoResponse);
+    })
+    it('It should handle error', async () => {
+        const errorMessage = { message: 'Something went wrong' };
+        const rejectedPromise = Promise.reject(errorMessage);
+        TodoModel.create.mockReturnValue(rejectedPromise);
+        await TodoController.createTodo(req, res, next);
+        expect(next).toHaveBeenCalledWith(errorMessage);
     })
 });

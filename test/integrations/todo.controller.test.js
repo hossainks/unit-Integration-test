@@ -18,4 +18,9 @@ describe(`All Integration test`, () => {
         expect(response.body.title).toEqual(newTodo.title);
         expect(response.body.done).toEqual(newTodo.done);
     });
+    it('should return 500 on malformed data with POST', async () => {
+        const response = await request(app).post(toDoEndpoint).send({ "title": "Missing Done properety" });
+        expect(response.statusCode).toBe(500);
+        expect(response.body.message).toEqual('Todo validation failed: done: Path `done` is required.');
+    });
 });
