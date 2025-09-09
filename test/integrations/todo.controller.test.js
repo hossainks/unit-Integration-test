@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app = require('../../app');
 const newTodo = require('../mock-data/new-todo.json');
+const updateTodo = require('../mock-data/upDateTodo.json');
 const healthEndpoint = '/health/';
 const toDoEndpoint = '/todos/';
 
@@ -14,16 +15,24 @@ describe(`All Integration test`, () => {
         expect(response.body[0].title).toBeDefined();
         expect(response.body[0].title).toEqual("make First unit test");
         firstTodo = response.body[0];
+        lastToDo = response.body[response.body.length - 1];
     });
 
-    it('GET by ID' + toDoEndpoint, async () => {
+    it('Update todo by ID' + toDoEndpoint, async () => {
+        const response = await request(app).put(toDoEndpoint + lastToDo._id).send(updateTodo);
+        expect(response.statusCode).toBe(200);
+        expect(typeof response.body).toBe('object');
+        expect(response.body.title).toBe(updateTodo.title);
+        expect(response.body.done).toBe(updateTodo.done);
+    });
+
+    it('Update todo by ID' + toDoEndpoint, async () => {
         const response = await request(app).get(toDoEndpoint + firstTodo._id);
         expect(response.statusCode).toBe(200);
         expect(typeof response.body).toBe('object');
         expect(response.body.title).toBe(firstTodo.title);
         expect(response.body.done).toBe(firstTodo.done);
     });
-
     it('Should return 404 on invalid ID' + toDoEndpoint, async () => {
         const response = await request(app).get(toDoEndpoint + "68bfee3969c06540caa1ebd3");
         expect(response.statusCode).toBe(404);

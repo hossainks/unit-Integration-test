@@ -5,9 +5,13 @@ const newTodo = require('../mock-data/new-todo.json');
 const toDoResponse = require('../mock-data/new-todo-response.json');
 const allTodos = require('../mock-data/all-todos.json');
 
-TodoModel.create = jest.fn();
-TodoModel.find = jest.fn();
-TodoModel.findById = jest.fn();
+// TodoModel.create = jest.fn();
+// TodoModel.find = jest.fn();
+// TodoModel.findById = jest.fn();
+// TodoModel.findByIdAndUpdate = jest.fn();
+jest.mock("../../model/todo.model");
+
+let todoId = "68bfee3969c09040caa1ebd3";
 let req, res, next;
 
 beforeEach(() => {
@@ -16,12 +20,45 @@ beforeEach(() => {
     next = jest.fn();
 });
 
+describe('TodoController.updateTodo', () => {
+    it('It should have a UpdateTodo function', () => {
+        expect(typeof TodoController.updateTodo).toBe('function');
+    })
+    it('should update with TodoModel.findByIdAndUpdate', async () => {
+        req.params.todoId = todoId;
+        req.body = newTodo;
+        await TodoController.updateTodo(req, res, next);
+        expect(TodoModel.findByIdAndUpdate).toHaveBeenCalledWith(todoId, newTodo, {
+            new: true, useFindAndModify: false
+        });
+    })
+    it('It should return json body and response code 200', async () => {
+        TodoModel.findByIdAndUpdate.mockReturnValue(allTodos);
+        await TodoController.updateTodo(req, res, next);
+        expect(res.statusCode).toBe(200)
+        expect(res._isEndCalled()).toBeTruthy();
+        expect(res._getJSONData()).toStrictEqual(allTodos);
+    })
+    it('It should handle error in findById', async () => {
+        const errorMessage = { message: 'Something went wrong' };
+        const rejectedPromise = Promise.reject(errorMessage);
+        TodoModel.findByIdAndUpdate.mockReturnValue(rejectedPromise);
+        await TodoController.updateTodo(req, res, next);
+        expect(next).toHaveBeenCalledWith(errorMessage);
+    })
+    it('It should return 404 if item not found', async () => {
+        TodoModel.findByIdAndUpdate.mockReturnValue(null);
+        await TodoController.updateTodo(req, res, next);
+        expect(res.statusCode).toBe(404);
+        expect(res._isEndCalled()).toBeTruthy();
+    })
+})
 describe('TodoController.getTodobyId', () => {
     it('getTodoById should be defined', () => {
         expect(typeof TodoController.getTodoById).toBe("function");
     })
     it('It should call TodoModel.findById with route parameter', async () => {
-        req.params.todoId = "68bfee3969c09040caa1ebd3";
+        req.params.todoId = todoId;
         await TodoController.getTodoById(req, res, next);
         expect(TodoModel.findById).toHaveBeenCalledWith(req.params.todoId);
     })
