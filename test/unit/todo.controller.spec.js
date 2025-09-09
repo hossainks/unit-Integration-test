@@ -26,15 +26,15 @@ describe('TodoController.createTodo', () => {
         //expect(TodoModel.create).toHaveBeenCalled();
         expect(TodoModel.create).toHaveBeenCalledWith(newTodo)
     })
-    it('It should return 201 response Code', () => {
-        TodoController.createTodo(req, res, next);
+    it('It should return 201 response Code', async () => {
+        await TodoController.createTodo(req, res, next);
         //expect(TodoModel.create).toHaveBeenCalled();
         expect(res.statusCode).toBe(201)
         expect(res._isEndCalled()).toBeTruthy();
     })
-    it('It should return a response body', () => {
+    it('It should return a response body', async () => {
         TodoModel.create.mockReturnValue(toDoResponse);
-        TodoController.createTodo(req, res, next);
+        await TodoController.createTodo(req, res, next);
         expect(res._getJSONData()).toStrictEqual(toDoResponse);
     })
 });

@@ -11,5 +11,5 @@ const todoSchema = new mongoose.Schema({
 })
 
 const TodoModel = mongoose.model('Todo', todoSchema);
-console.log(typeof TodoModel);
+// console.log(typeof TodoModel);
 module.exports = TodoModel

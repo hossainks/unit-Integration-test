@@ -1,11 +1,16 @@
 const express = require('express');
+const todoRouter = require('./routes/todo.routes');
 const app = express();
+const mongodb = require('./mongodb/mongodb.connect');
 
-app.get('/', (req, res) => {
+mongodb.connect();
+
+app.use(express.json());
+app.use('/todos', todoRouter);
+
+app.get('/health', (req, res) => {
     res.status(200);
     res.json({ "Status": "OK" });
 });
 
-app.listen(3000, () => {
-    console.log('Example app listening on port 3000!');
-});
+module.exports = app
