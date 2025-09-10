@@ -20,6 +20,38 @@ beforeEach(() => {
     next = jest.fn();
 });
 
+describe('TodoController.createTodo', () => {
+    beforeEach(() => {
+        req.body = newTodo;
+    })
+
+    it('It should have a CreateTodo function', () => {
+        expect(typeof TodoController.createTodo).toBe('function');
+    });
+    it('It should call TodoModel.create', () => {
+        TodoController.createTodo(req, res, next);
+        //expect(TodoModel.create).toHaveBeenCalled();
+        expect(TodoModel.create).toHaveBeenCalledWith(newTodo)
+    })
+    it('It should return 201 response Code', async () => {
+        await TodoController.createTodo(req, res, next);
+        //expect(TodoModel.create).toHaveBeenCalled();
+        expect(res.statusCode).toBe(201)
+        expect(res._isEndCalled()).toBeTruthy();
+    })
+    it('It should return a response body', async () => {
+        TodoModel.create.mockReturnValue(toDoResponse);
+        await TodoController.createTodo(req, res, next);
+        expect(res._getJSONData()).toStrictEqual(toDoResponse);
+    })
+    it('It should handle error', async () => {
+        const errorMessage = { message: 'Something went wrong' };
+        const rejectedPromise = Promise.reject(errorMessage);
+        TodoModel.create.mockReturnValue(rejectedPromise);
+        await TodoController.createTodo(req, res, next);
+        expect(next).toHaveBeenCalledWith(errorMessage);
+    })
+});
 describe('TodoController.updateTodo', () => {
     it('It should have a UpdateTodo function', () => {
         expect(typeof TodoController.updateTodo).toBe('function');
@@ -53,6 +85,33 @@ describe('TodoController.updateTodo', () => {
         expect(res._isEndCalled()).toBeTruthy();
     })
 })
+describe('TodoController.getTodo', () => {
+    it('It should have a GetTodo function', () => {
+        expect(typeof TodoController.getTodo).toBe('function');
+
+    })
+    it('It should call TodoModel.find({{}})', async () => {
+        await TodoController.getTodo(req, res, next);
+        expect(TodoModel.find).toHaveBeenCalledWith({});
+    })
+    it('It should return a status code 200', async () => {
+        await TodoController.getTodo(req, res, next);
+        expect(res.statusCode).toBe(200)
+        expect(res._isEndCalled()).toBeTruthy();
+    })
+    it('It should return a response body', async () => {
+        TodoModel.find.mockReturnValue(allTodos);
+        await TodoController.getTodo(req, res, next);
+        expect(res._getJSONData()).toStrictEqual(allTodos);
+    })
+    it('It should handle error in getTodos', async () => {
+        const errorMessage = { message: 'Something went wrong to get todos' };
+        const rejectedPromise = Promise.reject(errorMessage);
+        TodoModel.find.mockReturnValue(rejectedPromise);
+        await TodoController.getTodo(req, res, next);
+        expect(next).toHaveBeenCalledWith(errorMessage);
+    })
+})
 describe('TodoController.getTodobyId', () => {
     it('getTodoById should be defined', () => {
         expect(typeof TodoController.getTodoById).toBe("function");
@@ -83,63 +142,33 @@ describe('TodoController.getTodobyId', () => {
         expect(res._isEndCalled()).toBeTruthy();
     })
 })
-
-describe('TodoController.getTodo', () => {
-    it('It should have a GetTodo function', () => {
-        expect(typeof TodoController.getTodo).toBe('function');
-
+describe('TodoController.deleteTodo', () => {
+    it('It should have a UpdateTodo function', () => {
+        expect(typeof TodoController.deleteTodo).toBe('function');
     })
-    it('It should call TodoModel.find({{}})', async () => {
-        await TodoController.getTodo(req, res, next);
-        expect(TodoModel.find).toHaveBeenCalledWith({});
+    it('should delete with TodoModel.findByIdAndDelete', async () => {
+        req.params.todoId = todoId;
+        await TodoController.deleteTodo(req, res, next);
+        expect(TodoModel.findByIdAndDelete).toHaveBeenCalledWith(todoId);
     })
-    it('It should return a status code 200', async () => {
-        await TodoController.getTodo(req, res, next);
+    it('It should return response code 200', async () => {
+        const deletedTodo = { id: "123", title: "Test todo" };
+        TodoModel.findByIdAndDelete.mockReturnValue(deletedTodo);
+        await TodoController.deleteTodo(req, res, next);
         expect(res.statusCode).toBe(200)
         expect(res._isEndCalled()).toBeTruthy();
     })
-    it('It should return a response body', async () => {
-        TodoModel.find.mockReturnValue(allTodos);
-        await TodoController.getTodo(req, res, next);
-        expect(res._getJSONData()).toStrictEqual(allTodos);
-    })
-    it('It should handle error in getTodos', async () => {
-        const errorMessage = { message: 'Something went wrong to get todos' };
-        const rejectedPromise = Promise.reject(errorMessage);
-        TodoModel.find.mockReturnValue(rejectedPromise);
-        await TodoController.getTodo(req, res, next);
-        expect(next).toHaveBeenCalledWith(errorMessage);
-    })
-})
-describe('TodoController.createTodo', () => {
-    beforeEach(() => {
-        req.body = newTodo;
-    })
-
-    it('It should have a CreateTodo function', () => {
-        expect(typeof TodoController.createTodo).toBe('function');
-    });
-    it('It should call TodoModel.create', () => {
-        TodoController.createTodo(req, res, next);
-        //expect(TodoModel.create).toHaveBeenCalled();
-        expect(TodoModel.create).toHaveBeenCalledWith(newTodo)
-    })
-    it('It should return 201 response Code', async () => {
-        await TodoController.createTodo(req, res, next);
-        //expect(TodoModel.create).toHaveBeenCalled();
-        expect(res.statusCode).toBe(201)
-        expect(res._isEndCalled()).toBeTruthy();
-    })
-    it('It should return a response body', async () => {
-        TodoModel.create.mockReturnValue(toDoResponse);
-        await TodoController.createTodo(req, res, next);
-        expect(res._getJSONData()).toStrictEqual(toDoResponse);
-    })
-    it('It should handle error', async () => {
+    it('It should handle error in findById', async () => {
         const errorMessage = { message: 'Something went wrong' };
         const rejectedPromise = Promise.reject(errorMessage);
-        TodoModel.create.mockReturnValue(rejectedPromise);
-        await TodoController.createTodo(req, res, next);
+        TodoModel.findByIdAndDelete.mockReturnValue(rejectedPromise);
+        await TodoController.deleteTodo(req, res, next);
         expect(next).toHaveBeenCalledWith(errorMessage);
     })
-});
+    it('It should return 404 if item not found', async () => {
+        TodoModel.findByIdAndDelete.mockReturnValue(null);
+        await TodoController.deleteTodo(req, res, next);
+        expect(res.statusCode).toBe(404);
+        expect(res._isEndCalled()).toBeTruthy();
+    })
+})

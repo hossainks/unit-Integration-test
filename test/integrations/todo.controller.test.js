@@ -6,6 +6,7 @@ const healthEndpoint = '/health/';
 const toDoEndpoint = '/todos/';
 
 let firstTodo;
+let nonExistingTodoId = "68bfee3969c06540caa1ebd3";
 describe(`All Integration test`, () => {
 
     it('GET' + toDoEndpoint, async () => {
@@ -54,5 +55,18 @@ describe(`All Integration test`, () => {
         const response = await request(app).post(toDoEndpoint).send({ "title": "Missing Done properety" });
         expect(response.statusCode).toBe(500);
         expect(response.body.message).toEqual('Todo validation failed: done: Path `done` is required.');
+    });
+
+    it('Delete todo by ID' + toDoEndpoint, async () => {
+        const response = (await request(app).delete(toDoEndpoint + lastToDo._id));
+        expect(response.statusCode).toBe(200);
+        expect(typeof response.body).toBe('object');
+        expect(response.body.message).toBe("Todo deleted successfully");
+    });
+
+    it('HTTP Delete 404' + toDoEndpoint, async () => {
+        const response = await request(app).delete(toDoEndpoint + nonExistingTodoId);
+        expect(response.statusCode).toBe(404);
+        expect(response.body.message).toBe("Todo not found");
     });
 });
